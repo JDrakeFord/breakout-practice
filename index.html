@@ -635,7 +635,7 @@
     input.dataset.expected = normalizeToken(expectedRaw);
     input.dataset.rawExpected = expectedRaw;
 
-    const ideal = widthCh || Math.max(4, Math.min(16, normalizeToken(expectedRaw).length + 2));
+    const ideal = widthCh !== undefined ? widthCh : Math.max(4, normalizeToken(expectedRaw).length + 2);
     input.style.width = `${ideal}ch`;
 
     input.addEventListener('keydown', (e) => {
@@ -728,7 +728,7 @@ function renderStep(){
     titleLeft.appendChild(document.createTextNode(t.prefix + ' '));
     t.tokens.forEach((tok, i) => {
       if (mask[i]) {
-        const inp = makeBlankInput(tok, { widthCh: Math.max(6, tok.length + 2) });
+        const inp = makeBlankInput(tok, { widthCh: tok.length + 2 });
         inp.dataset.kind = 'title';
         titleLeft.appendChild(inp);
         titleLeft.appendChild(document.createTextNode(' '));
@@ -760,7 +760,7 @@ function renderStep(){
 
       pr.bookParts.forEach((bp, i) => {
         if (rmask.book[i]) {
-          const inp = makeBlankInput(bp, { widthCh: Math.max(4, bp.length + 1) });
+          const inp = makeBlankInput(bp, { widthCh: bp.length + 3 });
           inp.dataset.kind = 'ref-book';
           ref.appendChild(inp);
           ref.appendChild(document.createTextNode(' '));
@@ -770,7 +770,7 @@ function renderStep(){
       });
 
       if (rmask.cv) {
-        const inp = makeBlankInput(pr.cv, { widthCh: Math.max(6, pr.cv.length + 1) });
+        const inp = makeBlankInput(pr.cv, { widthCh: pr.cv.length + 3 });
         inp.dataset.kind = 'ref-cv';
         ref.appendChild(inp);
       } else {
@@ -811,7 +811,7 @@ function renderStep(){
         input.dataset.expected = tok.norm;
         input.dataset.rawExpected = tok.raw;
 
-        const ideal = Math.max(6, Math.min(16, tok.norm.length + 2));
+        const ideal = tok.norm.length + 1;
         input.style.width = `${ideal}ch`;
 
         input.addEventListener('keydown', (e) => {
