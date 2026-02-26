@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Breakout Study — Steps to Peace (Memory Helper)</title>
+  <style>
+    :root{
+      --bg0:#0b1020;
+      --bg1:#121a33;
+      --card:rgba(255,255,255,.06);
+      --line:rgba(255,255,255,.14);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.68);
+      --muted2:rgba(255,255,255,.55);
+      --good:#37d67a;
+      --bad:#ff5a6a;
+      --accent:#a78bfa;
+      --accent2:#67e8f9;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1100px 600px at 15% 10%, rgba(167,139,250,.35), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(103,232,249,.22), transparent 55%),
+        radial-gradient(900px 700px at 70% 95%, rgba(167,139,250,.18), transparent 60%),
+        linear-gradient(160deg, var(--bg0), var(--bg1));
+      min-height:100vh;
+    }
+
+    header{
+      padding:22px 18px 10px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    .topbar{display:flex;align-items:flex-start;gap:14px;}
+
+    .logo{
+      width:44px;height:44px;
+      border-radius:14px;
+      background:linear-gradient(135deg, rgba(167,139,250,.9), rgba(103,232,249,.75));
+      box-shadow:0 16px 40px rgba(0,0,0,.35);
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+    }
+
+    h1{margin:0;font-size:20px;letter-spacing:.2px;}
+    .sub{margin:4px 0 0;color:var(--muted);line-height:1.25;font-size:13px;}
+
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 18px 28px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:14px;
+    }
+
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .card .inner{padding:14px}
+
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.22);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.16);
+      color:rgba(255,255,255,.8);
+    }
+
+    select, button, input[type=text]{font-family:inherit;}
+
+    select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.28);
+      color:var(--text);
+      outline:none;
+    }
+
+    button{
+      border:0;
+      border-radius:14px;
+      padding:12px 14px;
+      cursor:pointer;
+      font-weight:800;
+      color:#111;
+      background:linear-gradient(135deg, rgba(167,139,250,1), rgba(103,232,249,1));
+      box-shadow:0 18px 45px rgba(0,0,0,.35);
+      transition: transform .06s ease;
+      width:100%;
+    }
+    button:active{transform: translateY(1px)}
+
+    button.secondary{
+      background:rgba(255,255,255,.10);
+      color:var(--text);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+
+    button.nav{
+      width:auto;
+      padding:10px 12px;
+      border-radius:14px;
+      background:rgba(255,255,255,.10);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .muted{color:var(--muted)}
+    .tiny{font-size:12px;color:var(--muted2);line-height:1.35}
+
+    .stat{display:grid;grid-template-columns: 1fr 1fr;gap:10px;margin-top:10px;}
+    .stat .box{padding:10px 12px;border:1px solid var(--line);background:rgba(0,0,0,.22);border-radius:14px;}
+    .stat .k{font-size:11px;color:var(--muted2)}
+    .stat .v{font-size:16px;font-weight:900;margin-top:2px}
+
+    .workspace{padding:14px;min-height:480px;}
+    .workspace header{padding:0;margin:0;max-width:none;}
+    .workspace h2{margin:0;font-size:16px}
+
+    .quiz{margin-top:10px;border-top:1px solid var(--line);padding-top:12px;}
+
+    .verseCard{
+      margin-top:10px;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+    }
+
+    .verseTop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .verseTop .step{font-weight:900}
+    .verseTop .progress{color:var(--muted2);font-size:12px}
+
+    .ref{font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.72);letter-spacing:.2px;margin-top:8px;}
+
+    .text{margin-top:10px;line-height:1.8;font-size:16px;}
+
+    .blank{display:inline-block;vertical-align:baseline;margin:0 2px;}
+
+    input.blankInput{
+      width: 10ch;
+      min-width: 6ch;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input.blankInput:focus{
+      border-color: rgba(167,139,250,.75);
+      box-shadow: 0 0 0 4px rgba(167,139,250,.18);
+    }
+
+    input.blankInput.ok{border-color: rgba(55,214,122,.7); background: rgba(55,214,122,.12)}
+    input.blankInput.bad{border-color: rgba(255,90,106,.8); background: rgba(255,90,106,.10)}
+
+    .toast{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);font-size:13px;}
+
+    .footerRow{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;}
+    .footerRow button{width:auto;flex:1 1 180px}
+
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2l3 7h7l-5.6 4.2 2.2 6.8L12 16.7 5.4 20 7.6 13.2 2 9h7l3-7z" fill="rgba(17,24,39,.88)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Breakout Study — Steps to Peace</h1>
+        <p class="sub">Choose a level, start the timer, and fill the blanks. One verse at a time so you can move fast.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="inner">
+        <div class="row" style="justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="pill">Level <span class="kbd" id="pillLevel">2</span> <span class="muted">·</span> <span id="pillMode">Ready</span></div>
+          </div>
+          <div class="pill" title="Timer">
+            <span>⏱</span> <span id="timer">00:00.0</span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="tiny" for="levelSelect">Select level</label>
+          <select id="levelSelect">
+            <option value="1">Level 1 (few blanks)</option>
+            <option value="2" selected>Level 2 (more blanks)</option>
+            <option value="3">Level 3 (many blanks)</option>
+            <option value="4">Level 4 (all blanks)</option>
+          </select>
+        </div>
+
+        <div style="margin-top:10px" class="row">
+          <button id="startBtn">Start</button>
+          <button id="checkBtn" class="secondary">Check</button>
+        </div>
+
+        <div class="stat">
+          <div class="box">
+            <div class="k">Blanks (this verse)</div>
+            <div class="v" id="statBlanks">—</div>
+          </div>
+          <div class="box">
+            <div class="k">Correct</div>
+            <div class="v" id="statCorrect">—</div>
+          </div>
+        </div>
+
+        <div class="toast" id="tips">
+          Tips: <span class="kbd">Enter</span> jumps to the next blank. Grading ignores punctuation and case.
+        </div>
+
+        <div class="footerRow">
+          <button id="revealBtn" class="secondary">Reveal answers</button>
+          <button id="resetBtn" class="secondary">Reset</button>
+        </div>
+
+        <div class="tiny" style="margin-top:10px">
+          Level behavior (approx.): L1 blanks key words · L2 blanks more words · L3 blanks most words · L4 blanks everything.
+        </div>
+      </div>
+    </section>
+
+    <section class="card workspace">
+      <header>
+        <div class="row" style="justify-content:space-between; align-items:baseline;">
+          <h2>Verse</h2>
+          <div class="pill" id="bestTimePill">Best: <span class="kbd" id="bestTime">—</span></div>
+        </div>
+        <p class="sub" style="margin-top:6px">Use the arrows to go back/forward (skipping is allowed).</p>
+      </header>
+
+      <div class="quiz" id="quiz">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <button class="nav" id="prevBtn" title="Previous verse">← <span class="muted">Back</span></button>
+          <button class="nav" id="nextBtn" title="Next verse"><span class="muted">Next</span> →</button>
+        </div>
+
+        <div class="verseCard" id="verseCard"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  // -------------------------------
+  // Data: 5 categories, 10 verses.
+  // -------------------------------
+
+  const STEPS = [
+    {
+      id: 'step1',
+      title: "Step 1: God's Love",
+      verses: [
+        { ref: 'John 3:16', text: "For God so loved the world that he gave his only Son, so that anyone who believes in him will not die." },
+        { ref: 'John 10:10', text: "I came to give life, life in all its fullness." },
+      ],
+    },
+    {
+      id: 'step2',
+      title: 'Step 2: Our Problem',
+      verses: [
+        { ref: 'Romans 3:23', text: "Everyone has sinned and fallen short of God's glorious plan." },
+        { ref: 'Romans 6:23', text: "The payment of sin is death. But God gives us the free gift of life forever in Christ Jesus, our Lord." },
+      ],
+    },
+    {
+      id: 'step3',
+      title: 'Step 3: Our Solution',
+      verses: [
+        { ref: 'Ephesians 2:8-9', text: "I mean that you have been saved by grace through believing. You did not save yourselves; it was a gift from God. It was not the result of your own efforts, so you cannot brag about it." },
+        { ref: 'Proverbs 14:12', text: "Some people think they are doing right, but in the end it leads to death." },
+      ],
+    },
+    {
+      id: 'step4',
+      title: "Step 4: God's Solution",
+      verses: [
+        { ref: 'Romans 5:8', text: "But God shows His great love for us in this way: Christ died for us while we were still sinners." },
+        { ref: '1 Peter 3:18', text: "For Christ died for sins once for all, the righteous for the unrighteous, to bring you to God. He was put to death in the body but made alive by the Spirit." },
+      ],
+    },
+    {
+      id: 'step5',
+      title: 'Step 5: Our Response',
+      verses: [
+        { ref: 'John 5:24', text: "I tell you the truth, whoever hears what I say and believes in the One who sent me has eternal life. That person will not be judged guilty but has already left death and entered life." },
+        { ref: 'John 1:12', text: "But to all who did accept Him and believe in Him, He gave the right to become children of God." },
+      ],
+    },
+  ];
+
+  // Use STEPS directly (both verses per step on same page)
+  // No need to flatten anymore
+
+  // -------------------------------
+  // Blanking strategy (deterministic)
+  // -------------------------------
+
+  const LEVEL_CONFIG = {
+    1: { blankFraction: 0.24, minWordLen: 5 },
+    2: { blankFraction: 0.42, minWordLen: 4 },
+    3: { blankFraction: 0.68, minWordLen: 3 },
+    4: { blankFraction: 1.00, minWordLen: 1 },
+  };
+
+  // Manual blanking for Level 1 (key words by verse)
+  const LEVEL1_BLANKS = {
+    'John 3:16': ['loved', 'only', 'Son', 'die'],
+    'John 10:10': ['life', 'life', 'fullness'],
+    'Romans 3:23': ['sinned', 'fallen', 'plan'],
+    'Romans 6:23': ['payment', 'free', 'gift'],
+    'Ephesians 2:8-9': ['saved', 'yourselves', 'efforts'],
+    'Proverbs 14:12': ['right', 'end', 'death'],
+    'Romans 5:8': ['love', 'died', 'sinners'],
+    '1 Peter 3:18': ['sins', 'unrighteous', 'Spirit'],
+    'John 5:24': ['believes', 'eternal', 'judged'],
+    'John 1:12': ['accept', 'believe', 'children'],
+  };
+
+  function hashString(s){
+    let h = 2166136261;
+    for (let i=0;i<s.length;i++){
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0);
+  }
+
+  function normalizeToken(s){
+    return (s || '')
+      .toLowerCase()
+      .replace(/[“”‘’]/g, "'")
+      .replace(/[^a-z0-9']/g, '');
+  }
+
+  function tokenize(text){
+    return text.split(/\s+/).filter(Boolean).map(chunk => ({
+      raw: chunk,
+      norm: normalizeToken(chunk),
+    }));
+  }
+
+  function shouldBlankWord({level, idx, token, seed, verseRef}){
+    if (!token.norm) return false;
+    const cfg = LEVEL_CONFIG[level];
+    if (!cfg) return false;
+
+    // Level 1 uses manual blanking list
+    if (level === 1 && verseRef && LEVEL1_BLANKS[verseRef]) {
+      const normalized = token.norm.replace(/'/g, ''); // remove apostrophes for matching
+      return LEVEL1_BLANKS[verseRef].some(word => {
+        const blankNorm = normalizeToken(word).replace(/'/g, '');
+        return blankNorm === normalized;
+      });
+    }
+
+    if (level === 4) return true;
+    if (token.norm.length < cfg.minWordLen) return false;
+
+    const h = hashString(seed + '|' + idx + '|' + token.norm);
+    if (idx <= 1) return false; // keep first couple words for rhythm
+
+    const r = (h % 1000) / 1000;
+    return r < cfg.blankFraction;
+  }
+
+  // -------------------------------
+  // UI
+  // -------------------------------
+
+  const elLevel = document.getElementById('levelSelect');
+  const elStart = document.getElementById('startBtn');
+  const elCheck = document.getElementById('checkBtn');
+  const elReveal = document.getElementById('revealBtn');
+  const elReset = document.getElementById('resetBtn');
+  const elTimer = document.getElementById('timer');
+  const elPillLevel = document.getElementById('pillLevel');
+  const elPillMode = document.getElementById('pillMode');
+  const elStatBlanks = document.getElementById('statBlanks');
+  const elStatCorrect = document.getElementById('statCorrect');
+  const elBestTime = document.getElementById('bestTime');
+  const elVerseCard = document.getElementById('verseCard');
+  const elPrev = document.getElementById('prevBtn');
+  const elNext = document.getElementById('nextBtn');
+
+  let state = {
+    running: false,
+    revealed: false,
+    level: 2,
+    startMs: null,
+    tick: null,
+    stepIndex: 0,
+  };
+
+  function bestKey(level){
+    return `breakout.bestTime.level.${level}`;
+  }
+
+  function fmtTime(ms){
+    const total = Math.max(0, ms);
+    const m = Math.floor(total/60000);
+    const s = Math.floor((total%60000)/1000);
+    const d = Math.floor((total%1000)/100);
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`;
+  }
+
+  function setBestTimePill(){
+    const b = localStorage.getItem(bestKey(state.level));
+    elBestTime.textContent = b ? fmtTime(Number(b)) : '—';
+  }
+
+  function setModeLabel(){
+    if (state.revealed) elPillMode.textContent = 'Answers shown';
+    else if (state.running) elPillMode.textContent = 'Timed';
+    else elPillMode.textContent = 'Ready';
+  }
+
+  function updateTimer(){
+    if (!state.running || state.startMs == null) return;
+    elTimer.textContent = fmtTime(Date.now() - state.startMs);
+  }
+
+  function stopTimer({finalize} = {finalize:false}){
+    if (!state.running) return;
+    state.running = false;
+    if (state.tick) clearInterval(state.tick);
+    state.tick = null;
+
+    if (finalize) {
+      const ms = Date.now() - state.startMs;
+      const s = computeStats();
+      if (s.blanks > 0 && s.correct === s.blanks) {
+        const key = bestKey(state.level);
+        const prev = localStorage.getItem(key);
+        if (!prev || ms < Number(prev)) localStorage.setItem(key, String(ms));
+      }
+      setBestTimePill();
+    }
+
+    setModeLabel();
+  }
+
+  function startTimer(){
+    state.revealed = false;
+    state.running = true;
+    state.startMs = Date.now();
+    elTimer.textContent = '00:00.0';
+    if (state.tick) clearInterval(state.tick);
+    state.tick = setInterval(updateTimer, 80);
+    setModeLabel();
+  }
+
+  function blanks(){
+    return Array.from(document.querySelectorAll('#verseCard input.blankInput'));
+  }
+
+  function focusFirstBlank(){
+    setTimeout(() => {
+      const first = blanks()[0];
+      if (first) first.focus();
+    }, 30);
+  }
+
+  function focusNextBlank(current){
+    const list = blanks();
+    const i = list.indexOf(current);
+    if (i < 0) return;
+    const next = list[i+1];
+    if (next) next.focus();
+    else {
+      current.blur();
+      updateStatsUI();
+      maybeAutoFinish();
+    }
+  }
+
+  function gradeOne(input, {soft} = {soft:false}){
+    if (!input) return false;
+    const expected = input.dataset.expected || '';
+    const got = normalizeToken(input.value);
+
+    if (!got) {
+      input.classList.remove('ok','bad');
+      return false;
+    }
+
+    // Allow apostrophes to be optional in matching
+    const expectedNoApos = expected.replace(/'/g, '');
+    const gotNoApos = got.replace(/'/g, '');
+    const ok = gotNoApos === expectedNoApos;
+
+    input.classList.toggle('ok', ok);
+    if (!soft) input.classList.toggle('bad', !ok);
+    return ok;
+  }
+
+  function computeStats(){
+    const list = blanks();
+    let correct = 0;
+    list.forEach(inp => {
+      const expected = inp.dataset.expected || '';
+      const got = normalizeToken(inp.value);
+      if (got) {
+        // Allow apostrophes to be optional in matching
+        const expectedNoApos = expected.replace(/'/g, '');
+        const gotNoApos = got.replace(/'/g, '');
+        if (gotNoApos === expectedNoApos) correct++;
+      }
+    });
+    return { blanks: list.length, correct };
+  }
+
+  function updateStatsUI(){
+    const s = computeStats();
+    elStatBlanks.textContent = String(s.blanks);
+    elStatCorrect.textContent = `${s.correct} / ${s.blanks}`;
+  }
+
+  function checkAll(){
+    blanks().forEach(inp => gradeOne(inp));
+    updateStatsUI();
+    maybeAutoFinish();
+  }
+
+  function revealAnswers(){
+    state.revealed = true;
+    setModeLabel();
+
+    blanks().forEach(inp => {
+      inp.value = inp.dataset.rawExpected || '';
+      inp.classList.remove('bad');
+      inp.classList.add('ok');
+      inp.disabled = true;
+    });
+
+    updateStatsUI();
+    stopTimer({finalize:false});
+  }
+
+  function maybeAutoFinish(){
+    const s = computeStats();
+    if (s.blanks > 0 && s.correct === s.blanks) {
+      stopTimer({finalize:true});
+      elPillMode.textContent = 'Finished';
+    }
+  }
+
+  function setLevel(level){
+    state.level = Number(level);
+    elPillLevel.textContent = String(state.level);
+    setBestTimePill();
+    setModeLabel();
+  }
+
+  function clampStepIndex(){
+    state.stepIndex = Math.max(0, Math.min(STEPS.length - 1, state.stepIndex));
+  }
+
+  function nav(delta){
+    state.stepIndex += delta;
+    clampStepIndex();
+    renderStep();
+    focusFirstBlank();
+  }
+
+  
+  function makeBlankInput(expectedRaw, {widthCh} = {}) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'blankInput';
+    input.autocomplete = 'off';
+    input.autocapitalize = 'none';
+    input.spellcheck = false;
+    input.inputMode = 'text';
+
+    input.dataset.expected = normalizeToken(expectedRaw);
+    input.dataset.rawExpected = expectedRaw;
+
+    const ideal = widthCh || Math.max(4, Math.min(16, normalizeToken(expectedRaw).length + 2));
+    input.style.width = `${ideal}ch`;
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        gradeOne(input);
+        focusNextBlank(input);
+        updateStatsUI();
+      }
+      if (e.key === 'ArrowRight' && e.altKey) {
+        e.preventDefault();
+        nav(+1);
+      }
+      if (e.key === 'ArrowLeft' && e.altKey) {
+        e.preventDefault();
+        nav(-1);
+      }
+    });
+
+    input.addEventListener('input', () => {
+      if (input.value.length >= 2) {
+        const isCorrect = gradeOne(input, { soft: true });
+        if (isCorrect) {
+          focusNextBlank(input);
+          updateStatsUI();
+        }
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      gradeOne(input);
+      updateStatsUI();
+    });
+
+    return input;
+  }
+
+  function splitStepTitle(stepTitle) {
+    // e.g. "Step 1: God's Love"
+    const m = stepTitle.match(/^(Step\s+\d+:)\s*(.*)$/);
+    if (!m) return { prefix: stepTitle, tokens: [] };
+    const rest = (m[2] || '').trim();
+    const tokens = rest ? rest.split(/\s+/) : [];
+    return { prefix: m[1], tokens };
+  }
+
+  function stepTitleBlankMask(level, tokens) {
+    // Level 1 blanks the category word (last token). Level 2+ blanks all tokens.
+    if (level >= 2) return tokens.map(() => true);
+    if (level === 1) return tokens.map((_, i) => i === tokens.length - 1);
+    return tokens.map(() => false);
+  }
+
+  function parseRef(ref) {
+    // Examples: "John 3:16", "1 Peter 3:18"
+    const parts = ref.split(/\s+/).filter(Boolean);
+    const cv = parts.pop() || '';
+    const bookParts = parts;
+    return { bookParts, cv };
+  }
+
+  function refBlankMask(level, bookParts) {
+    // Level 2 blanks the numbers; Level 3+ blanks book + numbers.
+    const blankBook = level >= 3;
+    const blankCv = level >= 2;
+    return {
+      book: bookParts.map(() => blankBook),
+      cv: blankCv,
+    };
+  }
+
+function renderStep(){
+    const step = STEPS[state.stepIndex];
+
+    elPrev.disabled = state.stepIndex === 0;
+    elNext.disabled = state.stepIndex === STEPS.length - 1;
+
+    elVerseCard.innerHTML = '';
+
+    // Render step title once
+    const topBar = document.createElement('div');
+    topBar.className = 'verseTop';
+
+    const titleLeft = document.createElement('div');
+    titleLeft.className = 'step';
+
+    const t = splitStepTitle(step.title);
+    const mask = stepTitleBlankMask(state.level, t.tokens);
+
+    titleLeft.appendChild(document.createTextNode(t.prefix + ' '));
+    t.tokens.forEach((tok, i) => {
+      if (mask[i]) {
+        const inp = makeBlankInput(tok, { widthCh: Math.max(6, tok.length + 2) });
+        inp.dataset.kind = 'title';
+        titleLeft.appendChild(inp);
+        titleLeft.appendChild(document.createTextNode(' '));
+      } else {
+        titleLeft.appendChild(document.createTextNode(tok + ' '));
+      }
+    });
+
+    const progress = document.createElement('div');
+    progress.className = 'progress';
+    progress.textContent = `Step ${state.stepIndex + 1} / ${STEPS.length}`;
+
+    topBar.appendChild(titleLeft);
+    topBar.appendChild(progress);
+    elVerseCard.appendChild(topBar);
+
+    // Render both verses for this step
+    let totalBlanks = 0;
+    step.verses.forEach(verse => {
+      const verseCard = document.createElement('div');
+      verseCard.className = 'verseCard';
+
+      // Verse reference
+      const ref = document.createElement('div');
+      ref.className = 'ref';
+
+      const pr = parseRef(verse.ref);
+      const rmask = refBlankMask(state.level, pr.bookParts);
+
+      pr.bookParts.forEach((bp, i) => {
+        if (rmask.book[i]) {
+          const inp = makeBlankInput(bp, { widthCh: Math.max(4, bp.length + 1) });
+          inp.dataset.kind = 'ref-book';
+          ref.appendChild(inp);
+          ref.appendChild(document.createTextNode(' '));
+        } else {
+          ref.appendChild(document.createTextNode(bp + ' '));
+        }
+      });
+
+      if (rmask.cv) {
+        const inp = makeBlankInput(pr.cv, { widthCh: Math.max(6, pr.cv.length + 1) });
+        inp.dataset.kind = 'ref-cv';
+        ref.appendChild(inp);
+      } else {
+        ref.appendChild(document.createTextNode(pr.cv));
+      }
+
+      verseCard.appendChild(ref);
+
+      // Verse text
+      const textEl = document.createElement('div');
+      textEl.className = 'text';
+
+      const seed = `${step.id}|${verse.ref}`;
+      const tokens = tokenize(verse.text);
+
+      tokens.forEach((tok, idx) => {
+        const blank = shouldBlankWord({ level: state.level, idx, token: tok, seed, verseRef: verse.ref });
+
+        if (!blank) {
+          const span = document.createElement('span');
+          span.textContent = tok.raw + ' ';
+          textEl.appendChild(span);
+          return;
+        }
+
+        totalBlanks++;
+
+        const wrapper = document.createElement('span');
+        wrapper.className = 'blank';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'blankInput';
+        input.autocomplete = 'off';
+        input.autocapitalize = 'none';
+        input.spellcheck = false;
+        input.inputMode = 'text';
+        input.dataset.expected = tok.norm;
+        input.dataset.rawExpected = tok.raw;
+
+        const ideal = Math.max(6, Math.min(16, tok.norm.length + 2));
+        input.style.width = `${ideal}ch`;
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeOne(input);
+            focusNextBlank(input);
+            updateStatsUI();
+            return;
+          }
+          if (e.key === 'ArrowRight' && e.altKey) {
+            e.preventDefault();
+            nav(+1);
+          }
+          if (e.key === 'ArrowLeft' && e.altKey) {
+            e.preventDefault();
+            nav(-1);
+          }
+        });
+
+        input.addEventListener('input', () => {
+          if (input.value.length >= 2) {
+            const isCorrect = gradeOne(input, {soft:true});
+            if (isCorrect) {
+              focusNextBlank(input);
+              updateStatsUI();
+            }
+          }
+        });
+
+        input.addEventListener('blur', () => {
+          gradeOne(input);
+          updateStatsUI();
+        });
+
+        wrapper.appendChild(input);
+        textEl.appendChild(wrapper);
+        textEl.appendChild(document.createTextNode(' '));
+      });
+
+      verseCard.appendChild(textEl);
+      elVerseCard.appendChild(verseCard);
+    });
+
+    elStatBlanks.textContent = String(totalBlanks);
+    updateStatsUI();
+  }
+
+  function resetAll(){
+    stopTimer({finalize:false});
+    state.revealed = false;
+    state.startMs = null;
+    elTimer.textContent = '00:00.0';
+
+    renderStep();
+    setModeLabel();
+    setBestTimePill();
+    focusFirstBlank();
+  }
+
+  // -------------------------------
+  // Events
+  // -------------------------------
+
+  elLevel.addEventListener('change', () => {
+    setLevel(elLevel.value);
+    resetAll();
+  });
+
+  elStart.addEventListener('click', () => {
+    resetAll();
+    startTimer();
+    focusFirstBlank();
+  });
+
+  elCheck.addEventListener('click', checkAll);
+  elReveal.addEventListener('click', revealAnswers);
+  elReset.addEventListener('click', resetAll);
+
+  elPrev.addEventListener('click', () => nav(-1));
+  elNext.addEventListener('click', () => nav(+1));
+
+  // Global shortcut: Ctrl/Cmd+Enter to Check
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      checkAll();
+    }
+  });
+
+  // Init
+  setLevel(elLevel.value);
+  renderStep();
+  setBestTimePill();
+  setModeLabel();
+  focusFirstBlank();
+</script>
+</body>
+</html>
